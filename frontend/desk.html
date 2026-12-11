@@ -12,20 +12,122 @@
       <header>
         <h1>现场路线图册</h1>
         <p>北岭步道 · 三段观察路线</p>
+        <div class="operator-bar">
+          <label for="operator-name">当前值班人</label>
+          <input id="operator-name" name="operator" type="text" maxlength="24"
+                 placeholder="值班人姓名 / 代号（留空记为值班人）"
+                 autocomplete="off" data-testid="operator-name">
+          <span id="tab-tag" class="tab-tag" title="本浏览器标签的临时标识"></span>
+        </div>
         <button id="open" type="button">查看沿线剖面</button>
         <p id="profile-status" role="status"></p>
       </header>
       <section id="profile" aria-label="沿线剖面"></section>
       <section aria-labelledby="capture-title">
         <h2 id="capture-title">访问测量</h2>
-        <button id="capture-start" type="button">开始记录</button>
-        <button id="capture-stop" type="button" disabled>保存本次测量</button>
+        <div class="capture-controls">
+          <button id="capture-start" type="button">开始记录</button>
+          <button id="capture-stop" type="button" disabled>保存本次测量</button>
+          <label class="condition-picker" for="capture-condition">观察条件
+            <select id="capture-condition">
+              <option value="常规观察">常规观察</option>
+              <option value="逆光观察">逆光观察</option>
+              <option value="雨后观察">雨后观察</option>
+              <option value="雾中观察">雾中观察</option>
+            </select>
+          </label>
+        </div>
         <p id="capture-status" role="status"></p>
       </section>
       <section aria-labelledby="review-title">
         <h2 id="review-title">访问复核</h2>
         <div id="measurements"></div>
         <div id="review-result" role="status"></div>
+      </section>
+
+      <section aria-labelledby="compare-title" id="compare-section">
+        <h2 id="compare-title">两次测量并排复核</h2>
+        <p class="section-hint">
+          把两份同一段落（例如同一张北坡高程图）的访问记录并排对照，
+          并区分三种情形：
+          <span class="state-legend">
+            <span class="legend-item legend-not-viewed">当时没有看图</span>
+            <span class="legend-item legend-cached">有看图但没重新传输</span>
+            <span class="legend-item legend-result">本次补测有结果</span>
+          </span>
+        </p>
+
+        <div class="builder card-like" id="compare-builder">
+          <div class="builder-row">
+            <label for="compare-left-select">第一份观察</label>
+            <select id="compare-left-select" data-testid="compare-left"></select>
+          </div>
+          <div class="builder-row">
+            <label for="compare-right-select">第二份观察</label>
+            <select id="compare-right-select" data-testid="compare-right"></select>
+          </div>
+          <div class="builder-row">
+            <label for="compare-segment-select">对照图段</label>
+            <select id="compare-segment-select">
+              <option value="北坡">北坡高程图</option>
+              <option value="山脊">山脊高程图</option>
+              <option value="东谷">东谷高程图</option>
+            </select>
+          </div>
+          <div class="builder-row">
+            <label for="compare-condition-select">对照条件</label>
+            <select id="compare-condition-select">
+              <option value="常规观察">常规观察</option>
+              <option value="逆光观察">逆光观察</option>
+              <option value="雨后观察">雨后观察</option>
+              <option value="雾中观察">雾中观察</option>
+            </select>
+          </div>
+          <button id="create-comparison" type="button" data-testid="create-comparison">建立并排对照</button>
+          <p id="builder-status" class="inline-status" role="status"></p>
+        </div>
+
+        <div class="nav-row">
+          <label for="comparison-nav">当前对照（本标签改选只影响本页查看）</label>
+          <select id="comparison-nav" data-testid="comparison-nav"></select>
+          <span id="active-comparison-banner" class="active-banner" data-active-comparison-id=""></span>
+        </div>
+
+        <div id="comparison-cards" class="comparison-cards"></div>
+
+        <div class="code-submit card-like">
+          <h3>按补测编号补交结果</h3>
+          <p class="hint">两位值班人从同一个缺图比较各领一次补测后，可凭原补测编号继续补交概要回执或真实图结果。编号与领取记录始终绑定原比较，不会交给其它标签前面改选的山脊对。</p>
+          <div class="form-row">
+            <label for="code-claim-input">补测编号</label>
+            <input id="code-claim-input" name="claim-code" type="text"
+                   list="claim-code-list" placeholder="BC-YYYYMMDD-0001"
+                   autocomplete="off" data-testid="code-claim-input">
+            <datalist id="claim-code-list"></datalist>
+            <label for="code-condition">观察条件</label>
+            <select id="code-condition">
+              <option value="常规观察">常规观察</option>
+              <option value="逆光观察">逆光观察</option>
+              <option value="雨后观察">雨后观察</option>
+              <option value="雾中观察">雾中观察</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="code-visit-select">选用已保存访问</label>
+            <select id="code-visit-select"></select>
+            <button id="code-submit-visit" type="button" data-testid="code-submit-visit">用选中访问补交</button>
+          </div>
+          <div class="form-row chart-row">
+            <button id="code-open-chart" type="button" data-testid="code-open-chart">按编号打开对应高程详图（实际查看）</button>
+            <button id="code-submit-inline" type="button" disabled data-testid="code-submit-inline">回传这份实见结果</button>
+            <span id="code-chart-stage" class="chart-stage"></span>
+          </div>
+          <p id="code-form-status" class="inline-status" role="status"></p>
+        </div>
+
+        <h3 id="claim-ledger-title">已领取补测台账</h3>
+        <div id="claim-ledger" class="claim-ledger"></div>
+        <p id="atlas-status" class="atlas-status" role="status" aria-live="polite"></p>
       </section>
     </main>
     <script type="module" src="./desk.js"></script>

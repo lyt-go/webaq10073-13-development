@@ -1,8 +1,4 @@
-const sections = [
-  { name: '北坡', start: 116, finish: 238, load: () => import('./desk-segments/north.js') },
-  { name: '山脊', start: 238, finish: 351, load: () => import('./desk-segments/ridge.js') },
-  { name: '东谷', start: 351, finish: 127, load: () => import('./desk-segments/valley.js') },
-];
+import { SEGMENTS, mountChartImage } from './desk-segments/registry.js';
 
 function textElement(tag, text) {
   const element = document.createElement(tag);
@@ -17,20 +13,13 @@ function action(text, run) {
   return button;
 }
 
-function picture(url, name) {
-  const image = new Image();
-  image.src = url;
-  image.alt = `${name}高程详图`;
-  return image;
-}
-
 export function renderProfile(container, recordView) {
   const list = document.createElement('ol');
   const detail = document.createElement('div');
   detail.className = 'profile-detail';
   detail.setAttribute('aria-live', 'polite');
 
-  for (const section of sections) {
+  for (const section of SEGMENTS) {
     const row = textElement('li', `${section.name}：${section.start} 至 ${section.finish} 米 `);
     row.append(action(`查看${section.name}`, async () => {
       detail.replaceChildren(textElement('p', `正在读取${section.name}`));
@@ -39,13 +28,16 @@ export function renderProfile(container, recordView) {
         const heading = textElement('h3', section.name);
         const summary = textElement('p', description);
         const graphic = document.createElement('div');
+        graphic.className = 'profile-chart-graphic';
         const showChart = action('打开高程详图', () => {
-          const image = picture(chart, section.name);
-          image.addEventListener('load', () => recordView({ section: section.name, view: '高程详图' }));
+          const image = mountChartImage(graphic, chart, { alt: `${section.name}高程详图` });
+          image.addEventListener('load', () => {
+            // 只在图片真正加载完成（含缓存命中）后记录“高程详图”查看。
+            recordView({ section: section.name, view: '高程详图' }, { chartUrl: chart });
+          });
           image.addEventListener('error', () => {
             graphic.replaceChildren(textElement('p', '高程详图暂时无法读取'));
           });
-          graphic.replaceChildren(image);
         });
         const closeChart = action('收起高程详图', () => graphic.replaceChildren());
         detail.replaceChildren(heading, summary, showChart, closeChart, graphic);
